@@ -2491,6 +2491,7 @@ if(location.protocol==='http:'){
   }).catch(()=>{});
 }
 const icons={
+  full:'<path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" stroke-width="2.5"/>',
   play:'<path d="M6 4Q6 1 9 3L21 10Q24 12 21 14L9 21Q6 23 6 20Z" fill="currentColor"/>',
   sound:'<path fill="currentColor" d="M3 8H7L13 3V21L7 16H3Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>',
   mute:'<path fill="currentColor" d="M2 8H6L12 3V21L6 16H2Z"/><path d="M16 9L22 15M16 15L22 9"/>',
@@ -2513,6 +2514,7 @@ const keyMove=()=>tr('Move','이동'),keyJump=()=>tr('Jump','점프'),keyHit=()=
 const speaker=()=>`<span class="badge speaker">${tr('Rohani','로하니')} <small>Lv. 21</small></span>`;
 const coin=()=>'<canvas width="72" height="72" data-art="coin"></canvas>';
 const audioButton=()=>round('audio',sound?'sound':'mute',sound?tr('Mute','소리 끄기'):tr('Turn on sound','소리 켜기'));
+const fullButton=()=>round('fullscreen','full',tr('Full screen','전체화면'));
 const language=()=>btn('lang',icon('world')+(ko?'English':'한국어'),'wood lang');
 function controls(){
   const hold=(id,content,x,y,cls='wood',label='')=>`<button class="${cls}" aria-label="${label||id}" data-key="${id}" style="left:${x}px;bottom:${y}px">${content}</button>`;
@@ -2531,7 +2533,7 @@ function gearName(k,grade){
 }
 function welcomeView(){
   const pair=(key,words)=>`<div class="lesson"><div>${key}</div><strong>${words}</strong></div>`;
-  return `<div class="corner left">${language()}</div><div class="corner">${audioButton()}${round('title','close',tr('Skip to title','제목 화면'))}</div>
+  return `<div class="corner left">${language()}</div><div class="corner">${fullButton()}${audioButton()}${round('title','close',tr('Skip to title','제목 화면'))}</div>
     <section class="card welcome">
       <h1 class="badge">${tr('How to play','게임 방법')}</h1>
       <div class="lessons">
@@ -2624,6 +2626,7 @@ function setupView(){
     <div id="message" role="status"></div>`;
 }
 function overlayView(){
+  if(overlay==='fullscreenHelp')return `<div class="veil"><section role="dialog" aria-modal="true" class="card"><h1>${tr('Bigger screen','크게 보기')}</h1><p>${tr('Turn your phone sideways. If your browser cannot go full screen, use Share and choose Add to Home Screen, then open the game from your home screen.','휴대폰을 가로로 돌려요. 전체화면을 지원하지 않는 브라우저에서는 공유 버튼을 누르고 홈 화면에 추가한 다음 홈 화면에서 게임을 열어 보세요.')}</p><div class="actions">${btn('close',tr('Got it!','알겠어요!'))}</div></section></div>`;
   if(overlay==='bag')return shopView();
   const wrapper=(content,cls='')=>`<div class="veil"><section role="dialog" aria-modal="true" class="card ${cls}">${content}</section></div>`;
   if(overlay==='loop')return wrapper(`<h1>${tr('Would you like to keep going?','모험을 계속할까요?')}</h1>
@@ -2689,7 +2692,7 @@ function renderUI(){
   let html='';
   if(state==='welcome')html=welcomeView();
   else if(state==='title'){
-    html=`<div class="corner left">${language()}</div><div class="corner">${audioButton()}${round('help','help',tr('How to play','게임 방법'))}</div>
+    html=`<div class="corner left">${language()}</div><div class="corner">${fullButton()}${audioButton()}${round('help','help',tr('How to play','게임 방법'))}</div>
       <div class="playbox ${saved?'saveOptions':''}">
         ${btn('titleBack',icon('play')+tr('Play','시작'),'gold play')}
         ${saved?btn('new',tr('New game','새로 시작'),'wood'):''}
@@ -2710,7 +2713,7 @@ function renderUI(){
     ${codeView()}
     <div class="finalQuestion"><span class="badge">${tr('Keep going? The bosses get stronger!','계속할까요? 보스가 더 강해져요!')}</span>
     ${rewardActions()}</div>`;
-  if(!['welcome','title','retry','reward'].includes(state))html+=`<div class="corner">${audioButton()}${state!=='win'?round('pause','pause',tr('Pause','일시 정지')):''}</div>`;
+  if(!['welcome','title','retry','reward'].includes(state))html+=`<div class="corner">${fullButton()}${audioButton()}${state!=='win'?round('pause','pause',tr('Pause','일시 정지')):''}</div>`;
   ui.innerHTML=(overlay?`<div inert>${html}</div>`:html)+overlayView();
   if(byId('greeting'))byId('greeting').textContent=heroName();
   for(const c of ui.querySelectorAll('canvas')){
@@ -2754,6 +2757,13 @@ function act(id){
   switch(id){
     case 'lang':ko=!ko;put('ko',ko);shopPurchase='';renderUI();break;
     case 'audio':sound=!sound;put('sound',sound);audio.setEnabled(sound);if(sound)audio.play('coin');renderUI();break;
+    case 'fullscreen':{
+      const doc=document;
+      if(doc.fullscreenElement){doc.exitFullscreen?.().catch(()=>modal('fullscreenHelp'));break}
+      if(!doc.documentElement.requestFullscreen){modal('fullscreenHelp');break}
+      doc.documentElement.requestFullscreen().catch(()=>modal('fullscreenHelp'));
+      break;
+    }
     case 'bag':openBag();break;
     case 'pause':modal('pause');break;
     case 'help':modal('help');break;
@@ -3232,6 +3242,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',()=>{fit();renderUI()});
 addEventListener('load',()=>{
   fit();audio.setEnabled(sound);renderUI();
   if(location.protocol==='http:'&&location.hash==='#duo')act('duo');

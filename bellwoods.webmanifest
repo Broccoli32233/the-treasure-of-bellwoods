@@ -1,0 +1,16 @@
+{
+  "name": "The Treasure of Bellwoods",
+  "short_name": "Bellwoods",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#143c37",
+  "theme_color": "#18483f",
+  "icons": [
+    {
+      "src": "minky.png",
+      "type": "image/png",
+      "sizes": "400x400"
+    }
+  ]
+}

@@ -23,16 +23,25 @@
 <meta name="twitter:image" content="https://broccoli32233.github.io/the-treasure-of-bellwoods/bellwoods-friends.jpg">
 <link rel="apple-touch-icon" sizes="400x400" href="https://broccoli32233.github.io/the-treasure-of-bellwoods/minky.png">
 <link rel="icon" type="image/png" sizes="400x400" href="https://broccoli32233.github.io/the-treasure-of-bellwoods/minky.png">
-<link rel="stylesheet" href="bellwoods-5b3d59b575.css">
+<link rel="stylesheet" href="bellwoods-a96eb07c3f.css">
 </head>
 <body><div id="loading" style="position:fixed;inset:0;z-index:1000;display:grid;place-content:center;background:#143c37;color:#fff6d6;font:700 20px system-ui;text-align:center">
- <img src="bellwoods-friends.jpg" alt="The Treasure of Bellwoods" style="width:min(85vw,115vh,720px);border-radius:1em;margin-bottom:12px">Loading Bellwoods…</div>
+ <img src="bellwoods-friends.jpg" alt="The Treasure of Bellwoods" style="width:min(85vw,115vh,720px);border-radius:1em;margin-bottom:12px"><span id="loadingText">Loading Bellwoods…</span></div>
  <script>window.addEventListener('DOMContentLoaded',()=>document.getElementById('loading').remove());</script>
 <div id="screen">
 <canvas id="surround" width="320" height="180" aria-hidden="true"></canvas>
 <main id="stage" aria-label="The Treasure of Bellwoods">
 <canvas id="game" width="1920" height="1080" aria-label="Bellwoods"></canvas>
 <div id="ui"><div class="boot" role="status">Loading Bellwoods…</div></div>
+<script>
+try {
+  const lang=JSON.parse(localStorage.getItem('Bellwoods.1.language'))||(localStorage.getItem('Bellwoods.1.ko')==='true'?'ko':'en');
+  const loading={ko:'벨우즈를 불러오는 중…',zh:'正在加载贝尔森林…',yue:'載入緊貝爾森林…',ja:'ベルウッズを読み込み中…',ar:'جارٍ تحميل بيلوودز…',es:'Cargando Bellwoods…',fr:'Chargement de Bellwoods…'};
+  if(loading[lang])document.querySelector('.boot').textContent=loading[lang];
+  const cover=document.getElementById('loadingText');
+  if(cover)cover.textContent=document.querySelector('.boot').textContent;
+} catch {}
+</script>
 </main>
 <div id="portrait"></div>
 </div>
@@ -46,6 +55,6 @@
   <img id="logo" alt="" data-src="title.png">
   <img id="mark" alt="" data-src="bellwoods-logo.svg">
 </div>
-<script src="bellwoods-7010fc0878.js"></script>
+<script src="bellwoods-affada90b9.js"></script>
 </body>
 </html>
